@@ -5,16 +5,10 @@ import { db } from './db.server.ts';
 import { authMiddleware } from './middleware.ts';
 import { verseRefSchema } from './schemas.ts';
 
-/**
- * List the user's bookmarks, newest first.
- */
 export const listBookmarksFn = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(({ context }) => listBookmarks(db, context.user.id));
 
-/**
- * Bookmark a verse, or remove an existing bookmark.
- */
 export const toggleBookmarkFn = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(verseRefSchema)

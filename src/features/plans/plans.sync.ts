@@ -52,7 +52,9 @@ function adopt(remote: ReadingPlan | null) {
 }
 
 async function push(plan: ReadingPlan) {
-  adopt(await savePlanFn({ data: plan }));
+  const saved = await savePlanFn({ data: plan });
+  // Ended, replaced or signed out while saving: adopting it would bring the old plan back.
+  if (planStore.get().plan?.id === plan.id) adopt(saved);
 }
 
 /**

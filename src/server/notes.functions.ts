@@ -6,32 +6,20 @@ import { authMiddleware } from './middleware.ts';
 import { deleteNote, listNotes, listNotesForSurah, saveNote } from './notes.server.ts';
 import { noteInputSchema, verseRefSchema } from './schemas.ts';
 
-/**
- * List all of the user's notes, most recently edited first.
- */
 export const listNotesFn = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .handler(({ context }) => listNotes(db, context.user.id));
 
-/**
- * List the user's notes within one surah.
- */
 export const listNotesForSurahFn = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .validator(z.object({ surah: verseRefSchema.shape.surah }))
   .handler(({ context, data }) => listNotesForSurah(db, context.user.id, data.surah));
 
-/**
- * Create or replace the user's note on a verse.
- */
 export const saveNoteFn = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(noteInputSchema)
   .handler(({ context, data }) => saveNote(db, context.user.id, data));
 
-/**
- * Delete the user's note on a verse.
- */
 export const deleteNoteFn = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(verseRefSchema)

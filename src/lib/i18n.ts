@@ -72,6 +72,7 @@ const en = {
   yourProgress: 'Your progress',
   searchPlaceholder: 'Search the Quran, duas, hadith…',
   searchLoading: 'Preparing search…',
+  searchFailed: 'Search couldn’t load. Check your connection and try again.',
   searchMinChars: 'Type at least 3 characters.',
   searchResults: (n: number) => (n >= 200 ? '200+ results' : `${n} ${n === 1 ? 'result' : 'results'}`),
   searchHint: 'Quran in Arabic and your translation, plus duas and hadith. Try “doa makan” or “hadith fasting”.',
@@ -501,6 +502,7 @@ const id: Messages = {
   yourProgress: 'Progres Anda',
   searchPlaceholder: 'Cari Al-Qur’an, doa, hadis…',
   searchLoading: 'Menyiapkan pencarian…',
+  searchFailed: 'Pencarian gagal dimuat. Periksa koneksi Anda lalu coba lagi.',
   searchMinChars: 'Ketik minimal 3 karakter.',
   searchResults: (n) => (n >= 200 ? '200+ hasil' : `${n} hasil`),
   searchHint:

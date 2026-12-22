@@ -34,6 +34,10 @@ self.onmessage = async (event: MessageEvent<SearchRequest>) => {
     if (message.type === 'init') return post({ type: 'ready' });
     post({ type: 'results', id: message.id, hits: searchIndex(index, message.query) });
   } catch (error) {
-    post({ type: 'error', message: error instanceof Error ? error.message : 'Search failed' });
+    post({
+      type: 'error',
+      id: message.type === 'query' ? message.id : null,
+      message: error instanceof Error ? error.message : 'Search failed',
+    });
   }
 };

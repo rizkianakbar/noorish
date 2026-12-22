@@ -3,16 +3,10 @@ import { notes } from '#/db/schema.ts';
 import type { Database } from './db.server.ts';
 import type { VerseRef } from './schemas.ts';
 
-/**
- * List a user's notes, most recently edited first.
- */
 export async function listNotes(db: Database, userId: string) {
   return db.select().from(notes).where(eq(notes.userId, userId)).orderBy(desc(notes.updatedAt));
 }
 
-/**
- * List a user's notes within one surah, in verse order.
- */
 export async function listNotesForSurah(db: Database, userId: string, surah: number) {
   return db
     .select()
@@ -21,9 +15,6 @@ export async function listNotesForSurah(db: Database, userId: string, surah: num
     .orderBy(notes.verse);
 }
 
-/**
- * Create or replace the user's note on a verse.
- */
 export async function saveNote(db: Database, userId: string, input: VerseRef & { body: string }) {
   const [note] = await db
     .insert(notes)

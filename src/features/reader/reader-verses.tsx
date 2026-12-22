@@ -94,7 +94,7 @@ export function ReaderVerses({
   const player = usePlayer();
   const listRef = useRef<HTMLDivElement>(null);
   const showMushaf = prefs.focusMode && !!chapter;
-  const nearVerses = useNearVerses(listRef, !showMushaf);
+  const nearVerses = useNearVerses(listRef, !showMushaf, surahData.verses.length);
   const surah = surahData.surah;
 
   if (showMushaf) return <MushafView surahData={surahData} chapter={chapter} />;

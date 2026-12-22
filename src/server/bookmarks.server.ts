@@ -3,9 +3,6 @@ import { bookmarks } from '#/db/schema.ts';
 import type { Database } from './db.server.ts';
 import type { VerseRef } from './schemas.ts';
 
-/**
- * List a user's bookmarks, newest first.
- */
 export async function listBookmarks(db: Database, userId: string) {
   return db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
 }

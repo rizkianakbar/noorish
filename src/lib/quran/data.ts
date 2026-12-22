@@ -35,9 +35,6 @@ export function getChapters(): Promise<Chapter[]> {
   return Promise.resolve(chapters as Chapter[]);
 }
 
-/**
- * All 114 chapters; static for the life of the page.
- */
 export const chaptersQuery = queryOptions({
   queryKey: ['quran', 'chapters'],
   queryFn: getChapters,

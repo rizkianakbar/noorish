@@ -57,9 +57,6 @@ type OnOffChoiceProps = {
   onChange: (value: boolean) => void;
 };
 
-/**
- * The common On / Off choice.
- */
 export function OnOffChoice(props: OnOffChoiceProps) {
   const t = useT();
   return (

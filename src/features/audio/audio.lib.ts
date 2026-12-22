@@ -72,15 +72,6 @@ function notifyVerseEnd(state: PlayerState) {
   for (const listener of verseEndListeners) listener(state.surah, state.verse);
 }
 
-/**
- * How long a verse's recitation lasts, once its surah's timings are loaded.
- */
-export function verseDurationMs(surah: number, verse: number): number | null {
-  if (loaded?.surah !== surah) return null;
-  const timing = loaded.data.verses.find((t) => t.verse === verse);
-  return timing ? timing.to - timing.from : null;
-}
-
 function update(patch: Partial<PlayerState>) {
   playerStore.set((prev) => ({ ...prev, ...patch }));
 }
@@ -180,12 +171,19 @@ export async function play(surah: number, verse: number, opts: { continuous?: bo
   const id = ++requestId;
   update({ surah, verse, word: null, loading: true, continuous: !!opts.continuous, error: null });
 
+  // Another surah's audio still sounding would write its verses into this one's state.
+  if (loaded && loaded.surah !== surah) {
+    loaded = null;
+    audio.pause();
+  }
+
   try {
     const data = await loadSurah(surah);
     if (id !== requestId) return;
     const timing = data.verses.find((t) => t.verse === verse);
     if (!timing) throw new Error('No timing for this verse');
-    if (audio.src !== data.url) audio.src = data.url;
+    // After a failed load the element stays broken until its src is set again.
+    if (audio.src !== data.url || audio.error) audio.src = data.url;
     const resumeInVerse = opts.fromMs !== undefined && opts.fromMs >= timing.from && opts.fromMs < timing.to;
     audio.currentTime = (resumeInVerse ? opts.fromMs! : timing.from) / 1000;
     await audio.play();
@@ -203,6 +201,7 @@ export function togglePause() {
   // A single verse that played to its end sits paused at the verse boundary;
   // resuming there would be paused again on the next tick, so replay it.
   if (audio.paused && singleVerseFinished(state)) return void play(state.surah, state.verse);
+  if (audio.error) return void resumeSaved(state.surah, state.verse, state.continuous);
   if (audio.paused) void audio.play();
   else audio.pause();
 }

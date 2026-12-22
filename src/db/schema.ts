@@ -2,9 +2,6 @@ import { sql } from 'drizzle-orm';
 import { index, pgTable, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { PlanDay, PushPayload } from '#/server/schemas.ts';
 
-/**
- * Users table for authentication.
- */
 export const users = pgTable('auth_users', (t) => ({
   id: t.text('id').primaryKey().default(sql`uuidv7()`),
   email: t.text('email').notNull().unique(),
@@ -15,9 +12,6 @@ export const users = pgTable('auth_users', (t) => ({
   updatedAt: t.timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }));
 
-/**
- * Sessions table for Better Auth.
- */
 export const sessions = pgTable('auth_sessions', (t) => ({
   id: t.text('id').primaryKey().default(sql`uuidv7()`),
   userId: t
@@ -32,9 +26,6 @@ export const sessions = pgTable('auth_sessions', (t) => ({
   updatedAt: t.timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }));
 
-/**
- * Accounts table for Better Auth.
- */
 export const accounts = pgTable('auth_accounts', (t) => ({
   id: t.text('id').primaryKey().default(sql`uuidv7()`),
   userId: t
@@ -60,9 +51,6 @@ export const accounts = pgTable('auth_accounts', (t) => ({
   updatedAt: t.timestamp('updated_at', { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }));
 
-/**
- * Verifications table for Better Auth.
- */
 export const verifications = pgTable('auth_verifications', (t) => ({
   id: t.text('id').primaryKey().default(sql`uuidv7()`),
   identifier: t.text('identifier').notNull(),
@@ -104,9 +92,6 @@ export const notes = pgTable(
   (t) => [uniqueIndex('quran_notes_user_verse_idx').on(t.userId, t.surah, t.verse)],
 );
 
-/**
- * Bookmarked verses.
- */
 export const bookmarks = pgTable(
   'quran_bookmarks',
   (t) => ({

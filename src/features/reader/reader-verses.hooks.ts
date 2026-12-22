@@ -28,9 +28,14 @@ function applyBatch(prev: ReadonlySet<number>, batch: [number, boolean][]): Read
  * One state update per settled scroll, as a transition, so mounting the
  * cards ahead never holds up a frame.
  */
-export function useNearVerses(list: React.RefObject<HTMLElement | null>, active: boolean): ReadonlySet<number> {
+export function useNearVerses(
+  list: React.RefObject<HTMLElement | null>,
+  active: boolean,
+  count: number,
+): ReadonlySet<number> {
   const [near, setNear] = useState(NONE);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: observe the new cards when the full surah replaces the preview
   useEffect(() => {
     const container = list.current;
     if (!container || !active) return;
@@ -69,7 +74,7 @@ export function useNearVerses(list: React.RefObject<HTMLElement | null>, active:
       clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [list, active]);
+  }, [list, active, count]);
 
   return near;
 }

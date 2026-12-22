@@ -19,9 +19,6 @@ function toPlan(row: Row): ReadingPlan {
   };
 }
 
-/**
- * The user's reading plan, or null if they have none.
- */
 export async function getPlan(db: Database, userId: string) {
   const [row] = await db.select().from(readingPlans).where(eq(readingPlans.userId, userId));
   return row ? toPlan(row) : null;

@@ -15,4 +15,4 @@ export type SearchRequest =
 export type SearchResponse =
   | { type: 'ready' }
   | { type: 'results'; id: number; hits: SearchHit[] }
-  | { type: 'error'; message: string };
+  | { type: 'error'; id: number | null; message: string };

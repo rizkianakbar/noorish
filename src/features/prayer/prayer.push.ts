@@ -210,11 +210,14 @@ let draining = false;
 async function drainInbox() {
   const inbox = await caches.open(PRAYED_INBOX);
   draining = true;
-  for (const request of await inbox.keys()) {
-    markPrayed(decodeURIComponent(new URL(request.url).pathname.split('/').pop() ?? ''));
-    await inbox.delete(request);
+  try {
+    for (const request of await inbox.keys()) {
+      markPrayed(decodeURIComponent(new URL(request.url).pathname.split('/').pop() ?? ''));
+      await inbox.delete(request);
+    }
+  } finally {
+    draining = false;
   }
-  draining = false;
 }
 
 let started = false;

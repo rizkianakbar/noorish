@@ -74,13 +74,15 @@ export function SearchPanel() {
           aria-label={t.searchPlaceholder}
         />
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {!ready
-            ? t.searchLoading
-            : deferred.length > 0 && deferred.length < 3
-              ? t.searchMinChars
-              : deferred.length >= 3
-                ? t.searchResults(results.length + extraCount)
-                : t.searchHint}
+          {search.isError
+            ? t.searchFailed
+            : !ready
+              ? t.searchLoading
+              : deferred.length > 0 && deferred.length < 3
+                ? t.searchMinChars
+                : deferred.length >= 3
+                  ? t.searchResults(results.length + extraCount)
+                  : t.searchHint}
         </p>
       </div>
       <div className="min-h-0 grow overflow-y-auto">

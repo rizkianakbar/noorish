@@ -6,6 +6,10 @@ import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 import { pwa } from './src/features/pwa/pwa.plugin.ts';
 
+// Prerendering boots the built server in this process, and its rejection handler swallows
+// `failOnError`: without this, a build with no surah pages exits 0 and deploys.
+if (process.argv.includes('build')) process.on('unhandledRejection', () => (process.exitCode = 1));
+
 export default defineConfig({
   clearScreen: false,
   resolve: { tsconfigPaths: true },

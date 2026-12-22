@@ -5,27 +5,23 @@ import type { SearchHit, SearchRequest, SearchResponse } from './search.types.ts
 /**
  * Whether the worker's index can answer queries yet.
  */
-export const searchIndexStore = createStore<{ ready: boolean; error: string | null }>({
-  ready: false,
-  error: null,
-});
+export const searchIndexStore = createStore({ ready: false });
 
 let worker: Worker | null = null;
 let nextId = 0;
-const pending = new Map<number, (hits: SearchHit[]) => void>();
+const pending = new Map<number, { resolve: (hits: SearchHit[]) => void; reject: (error: Error) => void }>();
 
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker(new URL('./search.worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = (event: MessageEvent<SearchResponse>) => {
     const message = event.data;
-    if (message.type === 'ready') searchIndexStore.set((s) => ({ ...s, ready: true, error: null }));
-    else if (message.type === 'error') searchIndexStore.set((s) => ({ ...s, error: message.message }));
-    else {
-      searchIndexStore.set((s) => (s.ready ? s : { ...s, ready: true }));
-      pending.get(message.id)?.(message.hits);
-      pending.delete(message.id);
-    }
+    if (message.type !== 'error') searchIndexStore.set((s) => (s.ready ? s : { ready: true }));
+    if (message.type === 'ready' || message.id === null) return;
+    const query = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.type === 'error') query?.reject(new Error(message.message));
+    else query?.resolve(message.hits);
   };
   return worker;
 }
@@ -40,8 +36,8 @@ export function warmSearch(lang: 'en' | 'id') {
 
 export function searchVerses(query: string, lang: 'en' | 'id'): Promise<SearchHit[]> {
   const id = ++nextId;
-  return new Promise((resolve) => {
-    pending.set(id, resolve);
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
     getWorker().postMessage({ type: 'query', id, query, lang } satisfies SearchRequest);
   });
 }

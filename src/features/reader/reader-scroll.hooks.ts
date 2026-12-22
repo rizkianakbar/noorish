@@ -1,5 +1,5 @@
 import { useLocation } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useIsPhone } from '#/hooks/use-media-query.ts';
 import { chromeHiddenStore } from '#/lib/chrome.ts';
 import { atPageEnd } from '#/lib/page-scroll.ts';
@@ -25,20 +25,27 @@ export function useScrollPosition(
 ) {
   const { key, hash } = useLocation({ select: (l) => ({ key: l.state.__TSR_key ?? l.href, hash: l.hash }) });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when the verse DOM swaps for focus mode
+  // The view already scrolled into place: the full surah replacing its preview must not move the reader again.
+  const placed = useRef('');
+
   useEffect(() => {
     const root = main.current;
     if (!root || !surahData) return;
     const saved = savedPositions.get(key);
     const target = document.getElementById(saved?.id ?? hash);
     let release: (() => void) | undefined;
-    if (saved && target) {
+    const view = `${key}:${focusMode}`;
+    if (placed.current === view) {
+      // Nothing to do but keep saving the position below.
+    } else if (saved && target) {
       window.scrollBy(0, target.getBoundingClientRect().top - saved.top);
       release = holdInPlace(root, saved.id, saved.top);
     } else if (hash && target) {
       target.scrollIntoView({ block: 'start' });
       release = holdInPlace(root, hash, target.getBoundingClientRect().top);
     } else window.scrollTo(0, 0);
+    // A verse beyond the preview is looked for again once the full surah lands.
+    if (target || !(saved || hash)) placed.current = view;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const save = () => {

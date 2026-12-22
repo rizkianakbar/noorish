@@ -3,9 +3,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useT } from '#/lib/i18n.ts';
 import type { Chapter } from '#/lib/quran/types.ts';
 
-/**
- * Previous / next surah at the foot of the reader.
- */
 export function ReaderSurahNav({ prev, next }: { prev: Chapter | undefined; next: Chapter | undefined }) {
   const t = useT();
 
